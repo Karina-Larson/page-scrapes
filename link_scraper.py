@@ -5,12 +5,14 @@ import os
 # === CONFIGURATION (easy to edit) ===
 MAIN_URL = "https://www.oliveandivyrestaurant.com/"
 
-# HTML selectors (CSS style) — change these per site
-HEADER_LOCATION_SELECTOR = "header div.locations-menu li a"   # for location pages
-FOOTER_CONTACT_SELECTOR = "footer a[href*='/contact/']"
-FOOTER_EXTRA_SELECTOR = "footer a[href*='/ebites-email-signup/']"
+# HTML selectors each one which search for what ever is entered
+# If there needs to be more or less make sure to remove and 
+# Add them HERE AND IN THE MAIN FUNCTION
+LINK_SELECTOR_1 = "header div.locations-menu li a"  
+LINK_SELECTOR_2 = "footer a[href*='/contact/']"
+LINK_SELECTOR_3 = "footer a[href*='/ebites-email-signup/']"
 
-OUTPUT_FILE = "scraped_links.txt"
+OUTPUT_FILE = "scraped_links.txt" #name of output file change if needed it WILL overwrite duplicates
 HEADERS = {"User-Agent": "Mozilla/5.0"}  # helps avoid blocking
 
 # === FUNCTIONS ===
@@ -53,12 +55,11 @@ def main():
     all_links = set()
     all_links.add(MAIN_URL)
 
-    # Extract from header
-    all_links.update(extract_links(soup, HEADER_LOCATION_SELECTOR))
-
-    # Extract from footer
-    all_links.update(extract_links(soup, FOOTER_CONTACT_SELECTOR))
-    all_links.update(extract_links(soup, FOOTER_EXTRA_SELECTOR))
+    # Extracting these links -- their qualifiers are at the top
+    # Add more or remove more HERE AND at the TOP
+    all_links.update(extract_links(soup, LINK_SELECTOR_1))
+    all_links.update(extract_links(soup, LINK_SELECTOR_2))
+    all_links.update(extract_links(soup, LINK_SELECTOR_3))
 
     save_links(all_links, OUTPUT_FILE)
 
