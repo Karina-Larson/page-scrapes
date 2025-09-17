@@ -24,12 +24,10 @@ def extract_title_and_description(html):
     """Return (title, meta_description) from HTML."""
     soup = BeautifulSoup(html, "html.parser")
 
-    title = soup.title.string.strip() if soup.title and soup.title.string else ""
+    finding = soup.find("meta", attrs={"name": "description"})
+    description = finding["content"].strip() if finding and "content" in finding.attrs else ""
 
-    meta_tag = soup.find("meta", attrs={"name": "description"})
-    description = meta_tag["content"].strip() if meta_tag and "content" in meta_tag.attrs else ""
-
-    return title, description
+    return description
 
 def main():
     try:
