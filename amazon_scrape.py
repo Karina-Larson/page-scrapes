@@ -1,46 +1,43 @@
 import csv
+import glob
 from bs4 import BeautifulSoup
-from urllib.parse import urljoin
 
+# Folder where your saved HTML files live
+html_files = glob.glob("/Users/klarson/Desktop/Current Project/page-scrapes/Amazon_pages/*.html")
 
-# Path to your saved Amazon HTML file
-html_file = "/Users/klarson/Desktop/Current Project/page-scrapes/Amazon.com_ MANIC PANIC_ Shop All.html"
-
-# Load file
-with open(html_file, "r", encoding="utf-8") as f:
-    html = f.read()
-
-soup = BeautifulSoup(html, "html.parser")
-
-# Collect product titles + links
 products = []
-for a in soup.select("a[href*='/dp/']"):
-    link = a["href"].split("?")[0]
-    if '#customerReviews' in link:
-        continue
+file_count=0
 
-# Extract product slug (title from URL)
-    parts = link.split("/")
-    if len(parts) < 5 or "dp" not in parts:
-        continue  # skip malformed links
-    dp_index = parts.index("dp")
-    if dp_index < 1 or dp_index + 1 >= len(parts):
-        continue  # skip if no slug or ASIN
+for html_file in html_files:
+    file_count+=1
+    print(f"{file_count}. Processing {html_file}...")
 
-    # Extract slug and ASIN
-    title = parts[dp_index - 1].replace("-", " ")
-    p_code = parts[dp_index + 1]
+    # Load each HTML file
+    with open(html_file, "r", encoding="utf-8") as f:
+        html = f.read()
 
-    products.append({"title": title, "p_code":p_code, "url": link})
+    soup = BeautifulSoup(html, "html.parser")
 
-# Remove duplicates
+    # Collect product links
+    for a in soup.select("a[href*='/dp/']"):
+        link = a["href"].split("?")[0]
+        if "#customerReviews" in link:
+            continue
+
+        parts = link.split("/")
+        if len(parts) >= 6 and parts[2] == "www.amazon.com" and parts[4] == "dp":
+            title = parts[3].replace("-", " ")
+            p_code = parts[5]
+            products.append({"title": title, "url": link, "p_code": p_code})
+
+# Deduplicate by (title + p_code)
 unique_products = {(p["title"], p["p_code"]): p for p in products}.values()
 
 # Save to CSV
 output_file = "/Users/klarson/Desktop/Current Project/page-scrapes/manicpanic_products.csv"
 with open(output_file, "w", newline="", encoding="utf-8") as f:
-    writer = csv.DictWriter(f, fieldnames=["title","p_code", "url"])
+    writer = csv.DictWriter(f, fieldnames=["p_code", "title", "url"])
     writer.writeheader()
     writer.writerows(unique_products)
 
-print(f"✅ Saved {len(unique_products)} products to {output_file}")
+print(f"✅ Saved {len(unique_products)} unique products to {output_file}")
